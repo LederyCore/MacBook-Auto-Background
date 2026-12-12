@@ -65,8 +65,8 @@ final class AppController: ObservableObject {
     private var settingsCancellable: AnyCancellable?
     private var hasCleanedUpForTermination: Bool = false
 
-    init(settings: AppSettings = AppSettings()) {
-        self.settings = settings
+    init(settings: AppSettings? = nil) {
+        self.settings = settings ?? AppSettings()
         loadSecretsFromKeychain()
 
         settingsCancellable = settings.objectWillChange.sink { [weak self] _ in
