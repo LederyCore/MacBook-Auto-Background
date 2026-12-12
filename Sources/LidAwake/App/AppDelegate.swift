@@ -87,7 +87,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             controller.batteryStatus.percentage <= controller.settings.preWarningThresholdPercent
 
         let symbolName = isActive ? "cup.and.saucer.fill" : "moon.zzz"
-        let accessibilityText = isActive ? "LidAwake 활성 (잠자기 방지 켜짐)" : "LidAwake 비활성 (일반 잠자기)"
+        let accessibilityText = isActive
+            ? L10n.tr(en: "LidAwake Active (Sleep Prevention ON)", ko: "LidAwake 활성 (잠자기 방지 켜짐)")
+            : L10n.tr(en: "LidAwake Inactive (Normal Sleep)", ko: "LidAwake 비활성 (일반 잠자기)")
 
         if let baseImage = NSImage(systemSymbolName: symbolName, accessibilityDescription: accessibilityText) {
             if isActive {
@@ -118,7 +120,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             button.title = ""
         }
 
-        var tooltip = isActive ? "LidAwake: 잠자기 방지 켜짐" : "LidAwake: 잠자기 방지 꺼짐"
+        var tooltip = isActive
+            ? L10n.tr(en: "LidAwake: Sleep Prevention ON", ko: "LidAwake: 잠자기 방지 켜짐")
+            : L10n.tr(en: "LidAwake: Sleep Prevention OFF", ko: "LidAwake: 잠자기 방지 꺼짐")
         if controller.batteryStatus.hasBattery {
             tooltip += " (\(controller.batteryStatus.summaryText))"
         }
@@ -148,7 +152,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             backing: .buffered,
             defer: false
         )
-        window.title = "LidAwake — 원격 알림 설정"
+        window.title = L10n.tr(
+            en: "LidAwake — Remote Notification Settings",
+            ko: "LidAwake — 원격 알림 설정"
+        )
         window.contentViewController = hostingController
         window.isReleasedWhenClosed = false
         window.center()

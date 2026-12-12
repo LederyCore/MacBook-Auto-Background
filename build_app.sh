@@ -77,5 +77,5 @@ if [[ "${INSTALL_APPS}" == true ]]; then
   echo "Run: open /Applications/${APP_NAME}.app"
 else
   echo "Run:     open \"${APP_BUNDLE}\""
-  echo "Install: ./build_app.sh --install   (로그인 시 자동 실행 등록 시 권장)"
+  echo "Install: ./build_app.sh --install   (recommended for Launch at Login)"
 fi

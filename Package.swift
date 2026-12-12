@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "LidAwake",
-    defaultLocalization: "ko",
+    defaultLocalization: "en",
     platforms: [
         .macOS(.v13)
     ],

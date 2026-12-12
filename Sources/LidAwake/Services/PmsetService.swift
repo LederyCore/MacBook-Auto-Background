@@ -9,11 +9,19 @@ enum PmsetError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .userCancelled:
-            return "관리자 인증이 취소되었습니다."
+            return L10n.tr(
+                en: "Administrator authentication was cancelled.",
+                ko: "관리자 인증이 취소되었습니다."
+            )
         case .invalidUsername:
-            return "현재 macOS 사용자 이름이 유효하지 않아 sudoers 규칙을 생성할 수 없습니다."
+            return L10n.tr(
+                en: "The current macOS username is invalid for generating a sudoers rule.",
+                ko: "현재 macOS 사용자 이름이 유효하지 않아 sudoers 규칙을 생성할 수 없습니다."
+            )
         case .commandFailed(let detail):
-            return detail.isEmpty ? "pmset 명령 실행에 실패했습니다." : detail
+            return detail.isEmpty
+                ? L10n.tr(en: "Failed to execute pmset command.", ko: "pmset 명령 실행에 실패했습니다.")
+                : detail
         }
     }
 }
@@ -79,7 +87,11 @@ final class PmsetService: Sendable {
         let result = runProcess(executable: pmsetPath, arguments: ["displaysleepnow"])
         if result.status != 0 {
             let message = result.stderr.trimmingCharacters(in: .whitespacesAndNewlines)
-            throw PmsetError.commandFailed(message.isEmpty ? "화면 끄기 명령 실행에 실패했습니다." : message)
+            throw PmsetError.commandFailed(
+                message.isEmpty
+                    ? L10n.tr(en: "Failed to turn off the display.", ko: "화면 끄기 명령 실행에 실패했습니다.")
+                    : message
+            )
         }
     }
 

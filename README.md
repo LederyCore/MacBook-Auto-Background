@@ -136,8 +136,8 @@ Open the LidAwake popover → **Remote Notifications** → **Configure Channels.
   No — it does **not** log you out. `pmset displaysleepnow` turns the display off, which triggers the macOS **Lock Screen** if **System Settings → Lock Screen → Require password after screen saver begins or display is turned off** is set to *Immediately*. All terminal jobs, AI agent sessions, and background processes continue running uninterrupted behind the lock screen.
 - **Thermal Warning**  
   Avoid placing your MacBook inside a closed bag, sleeve, or pouch while lid-close sleep prevention is active, as restricted airflow can cause overheating.
-- **UI Localization Note**  
-  The current v1.0.0 in-app UI labels are written in Korean; contributions for English/multi-language localization (`Localizable.xcstrings`) are welcome!
+- **Language Support**  
+  LidAwake automatically adapts to your macOS system language (**English** and **Korean**), and respects per-app language preferences in **System Settings → General → Language & Region**.
 
 ---
 

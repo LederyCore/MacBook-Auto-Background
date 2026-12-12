@@ -1,4 +1,5 @@
 import SwiftUI
+import LidAwakeCore
 
 struct SafetySectionView: View {
     @ObservedObject var controller: AppController
@@ -7,8 +8,11 @@ struct SafetySectionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Label("배터리 안전 차단", systemImage: "battery.25")
-                    .font(.subheadline.weight(.semibold))
+                Label(
+                    L10n.tr(en: "Battery Safety Cutoff", ko: "배터리 안전 차단"),
+                    systemImage: "battery.25"
+                )
+                .font(.subheadline.weight(.semibold))
                 Spacer()
                 Toggle("", isOn: $settings.batteryCutoffEnabled)
                     .labelsHidden()
@@ -19,13 +23,19 @@ struct SafetySectionView: View {
             if settings.batteryCutoffEnabled {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text("자동 해제 기준치 (배터리 사용 시)")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+                        Text(L10n.tr(
+                            en: "Auto-disable threshold (on battery)",
+                            ko: "자동 해제 기준치 (배터리 사용 시)"
+                        ))
+                        .font(.caption)
+                        .foregroundColor(.secondary)
                         Spacer()
-                        Text("\(settings.cutoffPercentInt)% 이하")
-                            .font(.caption.weight(.semibold).monospacedDigit())
-                            .foregroundColor(.red)
+                        Text(L10n.tr(
+                            en: "≤ \(settings.cutoffPercentInt)%",
+                            ko: "\(settings.cutoffPercentInt)% 이하"
+                        ))
+                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .foregroundColor(.red)
                     }
 
                     Slider(value: $settings.batteryCutoffPercent, in: 5...50, step: 5)
@@ -46,20 +56,26 @@ struct SafetySectionView: View {
 
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Toggle("차단 전 사전 경고 알림", isOn: $settings.preWarningEnabled)
-                            .toggleStyle(.checkbox)
-                            .font(.caption)
+                        Toggle(
+                            L10n.tr(en: "Pre-warning alert before cutoff", ko: "차단 전 사전 경고 알림"),
+                            isOn: $settings.preWarningEnabled
+                        )
+                        .toggleStyle(.checkbox)
+                        .font(.caption)
                         Spacer()
                         if settings.preWarningEnabled {
-                            Text("\(settings.preWarningThresholdPercent)% 이하")
-                                .font(.caption2.weight(.semibold).monospacedDigit())
-                                .foregroundColor(.orange)
+                            Text(L10n.tr(
+                                en: "≤ \(settings.preWarningThresholdPercent)%",
+                                ko: "\(settings.preWarningThresholdPercent)% 이하"
+                            ))
+                            .font(.caption2.weight(.semibold).monospacedDigit())
+                            .foregroundColor(.orange)
                         }
                     }
 
                     if settings.preWarningEnabled {
                         HStack(spacing: 6) {
-                            Text("사전 경고 여유:")
+                            Text(L10n.tr(en: "Warning margin:", ko: "사전 경고 여유:"))
                                 .font(.caption2)
                                 .foregroundColor(.secondary)
 
@@ -75,9 +91,12 @@ struct SafetySectionView: View {
                     }
                 }
             } else {
-                Text("배터리 자동 차단이 꺼져 있습니다. 전원 미연결 시 완전 방전에 주의하세요.")
-                    .font(.caption2)
-                    .foregroundColor(.orange)
+                Text(L10n.tr(
+                    en: "Battery cutoff is off. Be careful of complete battery drain when unplugged.",
+                    ko: "배터리 자동 차단이 꺼져 있습니다. 전원 미연결 시 완전 방전에 주의하세요."
+                ))
+                .font(.caption2)
+                .foregroundColor(.orange)
             }
         }
         .padding(10)

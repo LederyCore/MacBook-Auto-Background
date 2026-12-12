@@ -1,4 +1,5 @@
 import SwiftUI
+import LidAwakeCore
 
 struct RemoteSettingsSummaryView: View {
     @ObservedObject var controller: AppController
@@ -8,9 +9,12 @@ struct RemoteSettingsSummaryView: View {
     var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
             VStack(alignment: .leading, spacing: 8) {
-                Toggle("원격 알림 사용", isOn: $settings.remoteNotificationsEnabled)
-                    .toggleStyle(.switch)
-                    .controlSize(.small)
+                Toggle(
+                    L10n.tr(en: "Enable Remote Notifications", ko: "원격 알림 사용"),
+                    isOn: $settings.remoteNotificationsEnabled
+                )
+                .toggleStyle(.switch)
+                .controlSize(.small)
 
                 HStack(spacing: 8) {
                     channelChip(name: "Discord", active: settings.discordEnabled && !controller.discordWebhookURL.isEmpty)
@@ -22,8 +26,11 @@ struct RemoteSettingsSummaryView: View {
                     Button {
                         controller.openRemoteSettings()
                     } label: {
-                        Label("채널 상세 설정...", systemImage: "slider.horizontal.3")
-                            .frame(maxWidth: .infinity)
+                        Label(
+                            L10n.tr(en: "Configure Channels...", ko: "채널 상세 설정..."),
+                            systemImage: "slider.horizontal.3"
+                        )
+                        .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
@@ -36,8 +43,11 @@ struct RemoteSettingsSummaryView: View {
                                 .controlSize(.mini)
                                 .frame(maxWidth: .infinity)
                         } else {
-                            Label("테스트 발송", systemImage: "paperplane.fill")
-                                .frame(maxWidth: .infinity)
+                            Label(
+                                L10n.tr(en: "Send Test", ko: "테스트 발송"),
+                                systemImage: "paperplane.fill"
+                            )
+                            .frame(maxWidth: .infinity)
                         }
                     }
                     .buttonStyle(.borderedProminent)
@@ -68,8 +78,11 @@ struct RemoteSettingsSummaryView: View {
             .padding(.top, 8)
         } label: {
             HStack {
-                Label("원격 알림 (iPhone / Discord)", systemImage: "bell.badge.fill")
-                    .font(.subheadline.weight(.semibold))
+                Label(
+                    L10n.tr(en: "Remote Alerts (iPhone / Discord)", ko: "원격 알림 (iPhone / Discord)"),
+                    systemImage: "bell.badge.fill"
+                )
+                .font(.subheadline.weight(.semibold))
                 Spacer()
                 Text(summaryBadgeText)
                     .font(.caption2)
@@ -111,8 +124,10 @@ struct RemoteSettingsSummaryView: View {
 
     private var summaryBadgeText: String {
         if !settings.remoteNotificationsEnabled {
-            return "꺼짐"
+            return L10n.tr(en: "Off", ko: "꺼짐")
         }
-        return activeChannelCount > 0 ? "\(activeChannelCount)개 활성" : "미설정"
+        return activeChannelCount > 0
+            ? L10n.tr(en: "\(activeChannelCount) Active", ko: "\(activeChannelCount)개 활성")
+            : L10n.tr(en: "Not Set", ko: "미설정")
     }
 }

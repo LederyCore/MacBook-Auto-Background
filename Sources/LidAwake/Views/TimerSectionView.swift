@@ -17,8 +17,11 @@ struct TimerSectionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Label("유지 시간 (자동 해제)", systemImage: "clock")
-                    .font(.subheadline.weight(.semibold))
+                Label(
+                    L10n.tr(en: "Duration (Auto-Disable)", ko: "유지 시간 (자동 해제)"),
+                    systemImage: "clock"
+                )
+                .font(.subheadline.weight(.semibold))
                 Spacer()
                 Text(selectedSummaryText)
                     .font(.caption)
@@ -50,18 +53,18 @@ struct TimerSectionView: View {
             if settings.selectedTimerPreset == .custom {
                 HStack(spacing: 8) {
                     Stepper(value: $draftHours, in: 0...23) {
-                        Text("\(draftHours)시간")
+                        Text(L10n.tr(en: "\(draftHours)h", ko: "\(draftHours)시간"))
                             .font(.caption.monospacedDigit())
                     }
                     .controlSize(.small)
 
                     Stepper(value: $draftMinutes, in: 0...59, step: 1) {
-                        Text("\(draftMinutes)분")
+                        Text(L10n.tr(en: "\(draftMinutes)m", ko: "\(draftMinutes)분"))
                             .font(.caption.monospacedDigit())
                     }
                     .controlSize(.small)
 
-                    Button("적용") {
+                    Button(L10n.tr(en: "Apply", ko: "적용")) {
                         controller.applyCustomTimerDuration(hours: draftHours, minutes: draftMinutes)
                     }
                     .buttonStyle(.borderedProminent)
@@ -70,10 +73,16 @@ struct TimerSectionView: View {
                 .padding(.top, 2)
             }
 
-            Toggle("메뉴 막대 아이콘 옆에 남은 시간 표시", isOn: $settings.showCountdownInMenuBar)
-                .toggleStyle(.checkbox)
-                .font(.caption)
-                .foregroundColor(.secondary)
+            Toggle(
+                L10n.tr(
+                    en: "Show remaining time next to menu bar icon",
+                    ko: "메뉴 막대 아이콘 옆에 남은 시간 표시"
+                ),
+                isOn: $settings.showCountdownInMenuBar
+            )
+            .toggleStyle(.checkbox)
+            .font(.caption)
+            .foregroundColor(.secondary)
         }
         .padding(10)
         .background(Color(NSColor.controlBackgroundColor))

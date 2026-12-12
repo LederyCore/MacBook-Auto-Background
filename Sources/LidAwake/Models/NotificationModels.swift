@@ -1,4 +1,5 @@
 import Foundation
+import LidAwakeCore
 
 enum AlertEventKind: String, Sendable {
     case lowBatteryPreWarning
@@ -8,10 +9,14 @@ enum AlertEventKind: String, Sendable {
 
     var title: String {
         switch self {
-        case .lowBatteryPreWarning: return "배터리 부족 사전 경고"
-        case .batteryCutoff: return "배터리 안전 차단 · 잠자기 방지 해제"
-        case .timerExpired: return "타이머 만료 · 잠자기 방지 해제"
-        case .test: return "LidAwake 테스트 알림"
+        case .lowBatteryPreWarning:
+            return L10n.tr(en: "Low Battery Pre-Warning", ko: "배터리 부족 사전 경고")
+        case .batteryCutoff:
+            return L10n.tr(en: "Battery Safety Cutoff · Sleep Prevention Disabled", ko: "배터리 안전 차단 · 잠자기 방지 해제")
+        case .timerExpired:
+            return L10n.tr(en: "Timer Expired · Sleep Prevention Disabled", ko: "타이머 만료 · 잠자기 방지 해제")
+        case .test:
+            return L10n.tr(en: "LidAwake Test Notification", ko: "LidAwake 테스트 알림")
         }
     }
 
@@ -52,7 +57,7 @@ struct AlertPayload: Sendable {
 
     var formattedTimestamp: String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ko_KR")
+        formatter.locale = Locale.current
         formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
         return formatter.string(from: timestamp)
     }

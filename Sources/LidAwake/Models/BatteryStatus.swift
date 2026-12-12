@@ -10,11 +10,11 @@ enum PowerSourceKind: Equatable, Sendable {
 
     var displayText: String {
         switch self {
-        case .acCharging: return "충전 중"
-        case .acCharged: return "전원 연결됨"
-        case .battery: return "배터리 사용 중"
-        case .desktopNoBattery: return "전원 연결됨 (데스크톱)"
-        case .unknown: return "전원 상태 확인 중"
+        case .acCharging: return L10n.tr(en: "Charging", ko: "충전 중")
+        case .acCharged: return L10n.tr(en: "Power Connected", ko: "전원 연결됨")
+        case .battery: return L10n.tr(en: "On Battery", ko: "배터리 사용 중")
+        case .desktopNoBattery: return L10n.tr(en: "AC Power (Desktop)", ko: "전원 연결됨 (데스크톱)")
+        case .unknown: return L10n.tr(en: "Checking Power...", ko: "전원 상태 확인 중")
         }
     }
 

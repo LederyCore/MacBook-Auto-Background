@@ -1,4 +1,5 @@
 import SwiftUI
+import LidAwakeCore
 
 struct RemoteNotificationSettingsView: View {
     @ObservedObject var controller: AppController
@@ -25,7 +26,7 @@ struct RemoteNotificationSettingsView: View {
             Divider()
 
             HStack(spacing: 10) {
-                Toggle("토큰/URL 표시", isOn: $revealSecrets)
+                Toggle(L10n.tr(en: "Show URLs / Tokens", ko: "토큰/URL 표시"), isOn: $revealSecrets)
                     .toggleStyle(.checkbox)
                     .font(.caption)
 
@@ -37,7 +38,7 @@ struct RemoteNotificationSettingsView: View {
                         .foregroundColor(.green)
                 }
 
-                Button("Keychain 저장") {
+                Button(L10n.tr(en: "Save to Keychain", ko: "Keychain 저장")) {
                     controller.saveRemoteSecrets()
                 }
                 .buttonStyle(.bordered)
@@ -49,10 +50,13 @@ struct RemoteNotificationSettingsView: View {
                         HStack(spacing: 6) {
                             ProgressView()
                                 .controlSize(.small)
-                            Text("전송 중...")
+                            Text(L10n.tr(en: "Sending...", ko: "전송 중..."))
                         }
                     } else {
-                        Label("테스트 알림 보내기", systemImage: "paperplane.fill")
+                        Label(
+                            L10n.tr(en: "Send Test Notification", ko: "테스트 알림 보내기"),
+                            systemImage: "paperplane.fill"
+                        )
                     }
                 }
                 .buttonStyle(.borderedProminent)
@@ -68,22 +72,28 @@ struct RemoteNotificationSettingsView: View {
     private var eventTriggerCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Label("원격 알림 발송 조건", systemImage: "bell.badge.fill")
-                    .font(.headline)
+                Label(
+                    L10n.tr(en: "Notification Triggers", ko: "원격 알림 발송 조건"),
+                    systemImage: "bell.badge.fill"
+                )
+                .font(.headline)
                 Spacer()
-                Toggle("전체 사용", isOn: $settings.remoteNotificationsEnabled)
+                Toggle(L10n.tr(en: "Enable All", ko: "전체 사용"), isOn: $settings.remoteNotificationsEnabled)
                     .toggleStyle(.switch)
                     .controlSize(.small)
             }
 
-            Text("배터리 차단 시 네트워크가 끊기기 전(최대 4.5초 대기) 알림을 먼저 전송한 뒤 SleepDisabled를 0으로 원복합니다.")
-                .font(.caption)
-                .foregroundColor(.secondary)
+            Text(L10n.tr(
+                en: "On battery cutoff, LidAwake sends alerts first (up to 4.5s timeout) before restoring SleepDisabled to 0 so messages go out before network sleep.",
+                ko: "배터리 차단 시 네트워크가 끊기기 전(최대 4.5초 대기) 알림을 먼저 전송한 뒤 SleepDisabled를 0으로 원복합니다."
+            ))
+            .font(.caption)
+            .foregroundColor(.secondary)
 
             HStack(spacing: 14) {
-                Toggle("배터리 사전 경고", isOn: $settings.notifyOnPreWarning)
-                Toggle("배터리 안전 차단", isOn: $settings.notifyOnBatteryCutoff)
-                Toggle("타이머 만료", isOn: $settings.notifyOnTimerExpired)
+                Toggle(L10n.tr(en: "Pre-Warning", ko: "배터리 사전 경고"), isOn: $settings.notifyOnPreWarning)
+                Toggle(L10n.tr(en: "Battery Cutoff", ko: "배터리 안전 차단"), isOn: $settings.notifyOnBatteryCutoff)
+                Toggle(L10n.tr(en: "Timer Expired", ko: "타이머 만료"), isOn: $settings.notifyOnTimerExpired)
             }
             .toggleStyle(.checkbox)
             .font(.caption)
@@ -118,9 +128,12 @@ struct RemoteNotificationSettingsView: View {
                 text: $controller.discordWebhookURL
             )
 
-            Text("기기명, 현재 배터리 %, 전원 상태, 이벤트 내용과 발생 시각을 Discord 임베드로 전송합니다.")
-                .font(.caption2)
-                .foregroundColor(.secondary)
+            Text(L10n.tr(
+                en: "Sends a rich Discord embed containing device name, battery %, power state, event details, and timestamp.",
+                ko: "기기명, 현재 배터리 %, 전원 상태, 이벤트 내용과 발생 시각을 Discord 임베드로 전송합니다."
+            ))
+            .font(.caption2)
+            .foregroundColor(.secondary)
         }
         .padding(12)
         .background(Color(NSColor.controlBackgroundColor))
@@ -136,8 +149,11 @@ struct RemoteNotificationSettingsView: View {
     private var ntfyCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("2. 아이폰 푸시 알림 (ntfy.sh / 자체 서버)")
-                    .font(.subheadline.weight(.semibold))
+                Text(L10n.tr(
+                    en: "2. iPhone Push (ntfy.sh / Self-Hosted)",
+                    ko: "2. 아이폰 푸시 알림 (ntfy.sh / 자체 서버)"
+                ))
+                .font(.subheadline.weight(.semibold))
                 Spacer()
                 Toggle("", isOn: $settings.ntfyEnabled)
                     .labelsHidden()
@@ -146,20 +162,26 @@ struct RemoteNotificationSettingsView: View {
             }
 
             secretInputField(
-                label: "토픽 URL",
+                label: L10n.tr(en: "Topic URL", ko: "토픽 URL"),
                 placeholder: "https://ntfy.sh/my-secret-macbook-topic",
                 text: $controller.ntfyTopicURL
             )
 
             secretInputField(
-                label: "액세스 토큰 (선택)",
-                placeholder: "tk_... (비공개 토픽/서버 사용 시 입력)",
+                label: L10n.tr(en: "Access Token (Optional)", ko: "액세스 토큰 (선택)"),
+                placeholder: L10n.tr(
+                    en: "tk_... (for private topics or self-hosted servers)",
+                    ko: "tk_... (비공개 토픽/서버 사용 시 입력)"
+                ),
                 text: $controller.ntfyAccessToken
             )
 
-            Text("아이폰 ntfy 앱에서 동일 토픽을 구독하면 배터리 경고/차단 시 Priority: high 푸시를 즉시 수신합니다.")
-                .font(.caption2)
-                .foregroundColor(.secondary)
+            Text(L10n.tr(
+                en: "Subscribe to the same topic in the iPhone ntfy app to receive immediate Priority: high push notifications on battery alerts.",
+                ko: "아이폰 ntfy 앱에서 동일 토픽을 구독하면 배터리 경고/차단 시 Priority: high 푸시를 즉시 수신합니다."
+            ))
+            .font(.caption2)
+            .foregroundColor(.secondary)
         }
         .padding(12)
         .background(Color(NSColor.controlBackgroundColor))
@@ -175,8 +197,11 @@ struct RemoteNotificationSettingsView: View {
     private var telegramCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("3. Telegram Bot API (확장 옵션)")
-                    .font(.subheadline.weight(.semibold))
+                Text(L10n.tr(
+                    en: "3. Telegram Bot API (Optional)",
+                    ko: "3. Telegram Bot API (확장 옵션)"
+                ))
+                .font(.subheadline.weight(.semibold))
                 Spacer()
                 Toggle("", isOn: $settings.telegramEnabled)
                     .labelsHidden()
@@ -192,13 +217,19 @@ struct RemoteNotificationSettingsView: View {
 
             secretInputField(
                 label: "Chat ID",
-                placeholder: "본인 또는 알림방 숫자 ID",
+                placeholder: L10n.tr(
+                    en: "Your numeric user or group chat ID",
+                    ko: "본인 또는 알림방 숫자 ID"
+                ),
                 text: $controller.telegramChatID
             )
 
-            Text("순수 HTTPS 요청으로 동작해 덮개가 닫힌 백그라운드 상태에서도 안정적으로 알림을 전송합니다.")
-                .font(.caption2)
-                .foregroundColor(.secondary)
+            Text(L10n.tr(
+                en: "Uses pure HTTPS requests for reliable background delivery even when the MacBook lid is closed.",
+                ko: "순수 HTTPS 요청으로 동작해 덮개가 닫힌 백그라운드 상태에서도 안정적으로 알림을 전송합니다."
+            ))
+            .font(.caption2)
+            .foregroundColor(.secondary)
         }
         .padding(12)
         .background(Color(NSColor.controlBackgroundColor))
@@ -213,7 +244,7 @@ struct RemoteNotificationSettingsView: View {
 
     private var testResultsCard: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("최근 테스트 발송 결과")
+            Text(L10n.tr(en: "Latest Test Results", ko: "최근 테스트 발송 결과"))
                 .font(.caption.weight(.semibold))
                 .foregroundColor(.secondary)
 

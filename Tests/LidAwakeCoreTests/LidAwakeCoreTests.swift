@@ -27,15 +27,31 @@ final class LidAwakeCoreTests: XCTestCase {
         XCTAssertNil(PmsetParser.parseSleepDisabled(from: missingOutput))
     }
 
+    func testLanguageResolutionAndLocalization() {
+        XCTAssertEqual(AppLanguage.resolve(preferredLanguages: ["ko-KR", "en-US"]), .korean)
+        XCTAssertEqual(AppLanguage.resolve(preferredLanguages: ["ko"]), .korean)
+        XCTAssertEqual(AppLanguage.resolve(preferredLanguages: ["en-US", "ko-KR"]), .english)
+        XCTAssertEqual(AppLanguage.resolve(preferredLanguages: ["ja-JP", "fr-FR"]), .english)
+        XCTAssertEqual(AppLanguage.resolve(preferredLanguages: ["ja-JP", "ko-KR"]), .korean)
+
+        XCTAssertEqual(L10n.tr(en: "Hello", ko: "안녕", language: .english), "Hello")
+        XCTAssertEqual(L10n.tr(en: "Hello", ko: "안녕", language: .korean), "안녕")
+    }
+
     func testTimeFormatting() {
         XCTAssertEqual(TimeFormatting.formatMenuBarCountdown(seconds: 5340), "1:29")
         XCTAssertEqual(TimeFormatting.formatMenuBarCountdown(seconds: 5341), "1:30")
         XCTAssertEqual(TimeFormatting.formatMenuBarCountdown(seconds: 1800), "0:30")
         XCTAssertEqual(TimeFormatting.formatMenuBarCountdown(seconds: 45), "45s")
         XCTAssertEqual(TimeFormatting.formatDetailedCountdown(seconds: 5345), "01:29:05")
-        XCTAssertEqual(TimeFormatting.formatDurationMinutes(30), "30분")
-        XCTAssertEqual(TimeFormatting.formatDurationMinutes(60), "1시간")
-        XCTAssertEqual(TimeFormatting.formatDurationMinutes(90), "1시간 30분")
+
+        XCTAssertEqual(TimeFormatting.formatDurationMinutes(30, language: .korean), "30분")
+        XCTAssertEqual(TimeFormatting.formatDurationMinutes(60, language: .korean), "1시간")
+        XCTAssertEqual(TimeFormatting.formatDurationMinutes(90, language: .korean), "1시간 30분")
+
+        XCTAssertEqual(TimeFormatting.formatDurationMinutes(30, language: .english), "30m")
+        XCTAssertEqual(TimeFormatting.formatDurationMinutes(60, language: .english), "1h")
+        XCTAssertEqual(TimeFormatting.formatDurationMinutes(90, language: .english), "1h 30m")
     }
 
     func testBatterySafetyEvaluatorPreWarningCutoffAndDeduplication() {

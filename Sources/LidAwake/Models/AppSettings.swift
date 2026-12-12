@@ -14,12 +14,12 @@ enum TimerPreset: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .indefinite: return "무기한"
-        case .minutes30: return "30분"
-        case .hour1: return "1시간"
-        case .hours3: return "3시간"
-        case .hours6: return "6시간"
-        case .custom: return "직접 입력"
+        case .indefinite: return L10n.tr(en: "Indefinite", ko: "무기한")
+        case .minutes30: return L10n.tr(en: "30 min", ko: "30분")
+        case .hour1: return L10n.tr(en: "1 hr", ko: "1시간")
+        case .hours3: return L10n.tr(en: "3 hr", ko: "3시간")
+        case .hours6: return L10n.tr(en: "6 hr", ko: "6시간")
+        case .custom: return L10n.tr(en: "Custom", ko: "직접 입력")
         }
     }
 

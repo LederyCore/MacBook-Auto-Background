@@ -116,7 +116,10 @@ final class AppController: ObservableObject {
                     self.isAwakeActive = true
                     self.wasRecoveredFromPreviousSession = true
                     self.showBanner(
-                        "이전 세션에서 SleepDisabled=1이 유지되고 있어 활성 상태로 동기화되었습니다.",
+                        L10n.tr(
+                            en: "SleepDisabled=1 was still active from a previous session and has been synced.",
+                            ko: "이전 세션에서 SleepDisabled=1이 유지되고 있어 활성 상태로 동기화되었습니다."
+                        ),
                         isError: false
                     )
                     self.evaluateBatteryPolicy()
@@ -157,8 +160,13 @@ final class AppController: ObservableObject {
            batteryStatus.isOnBatteryPower,
            settings.batteryCutoffEnabled,
            batteryStatus.percentage <= settings.cutoffPercentInt {
+            let pct = batteryStatus.percentage
+            let cutoff = settings.cutoffPercentInt
             showBanner(
-                "현재 배터리(\(batteryStatus.percentage)%)가 안전 차단 기준(\(settings.cutoffPercentInt)%) 이하입니다. 충전기를 연결하거나 기준치를 낮춰 주세요.",
+                L10n.tr(
+                    en: "Current battery (\(pct)%) is at or below the safety cutoff (\(cutoff)%). Connect power or lower the threshold.",
+                    ko: "현재 배터리(\(pct)%)가 안전 차단 기준(\(cutoff)%) 이하입니다. 충전기를 연결하거나 기준치를 낮춰 주세요."
+                ),
                 isError: true
             )
             onStatusBarNeedsUpdate?()
@@ -258,8 +266,14 @@ final class AppController: ObservableObject {
         switch reason {
         case .timerExpired:
             shouldSendRemote = settings.remoteNotificationsEnabled && settings.notifyOnTimerExpired && remoteConfig.hasAnyActiveChannel
-            localTitle = "타이머 만료 — 잠자기 방지 해제"
-            localBody = "설정한 유지 시간이 종료되어 잠자기 방지를 자동으로 해제하고 SleepDisabled를 0으로 원복했습니다."
+            localTitle = L10n.tr(
+                en: "Timer Expired — Sleep Prevention Disabled",
+                ko: "타이머 만료 — 잠자기 방지 해제"
+            )
+            localBody = L10n.tr(
+                en: "The configured duration ended. Sleep prevention was turned off and SleepDisabled was restored to 0.",
+                ko: "설정한 유지 시간이 종료되어 잠자기 방지를 자동으로 해제하고 SleepDisabled를 0으로 원복했습니다."
+            )
             payload = makePayload(
                 event: .timerExpired,
                 detail: localBody,
@@ -268,8 +282,14 @@ final class AppController: ObservableObject {
 
         case .batteryCutoff(let threshold, let shouldNotify):
             shouldSendRemote = shouldNotify && settings.remoteNotificationsEnabled && settings.notifyOnBatteryCutoff && remoteConfig.hasAnyActiveChannel
-            localTitle = "배터리 안전 차단 (\(currentBattery.percentage)%)"
-            localBody = "배터리가 설정 기준(\(threshold)%) 이하로 떨어져 잠자기 방지를 자동 해제하고 SleepDisabled를 0으로 원복했습니다."
+            localTitle = L10n.tr(
+                en: "Battery Safety Cutoff (\(currentBattery.percentage)%)",
+                ko: "배터리 안전 차단 (\(currentBattery.percentage)%)"
+            )
+            localBody = L10n.tr(
+                en: "Battery dropped to or below \(threshold)%. Sleep prevention was turned off and SleepDisabled was restored to 0.",
+                ko: "배터리가 설정 기준(\(threshold)%) 이하로 떨어져 잠자기 방지를 자동 해제하고 SleepDisabled를 0으로 원복했습니다."
+            )
             payload = makePayload(
                 event: .batteryCutoff,
                 detail: localBody,
@@ -298,7 +318,11 @@ final class AppController: ObservableObject {
                     try pmset.setSleepDisabled(false, allowAdminPrompt: false)
                     return (nil, pmset.readSleepDisabled())
                 } catch {
-                    return ("비밀번호 없는 권한이 설정되지 않아 자동 SleepDisabled 원복에 실패했습니다. 설정에서 권한을 활성화해 주세요.", pmset.readSleepDisabled())
+                    let msg = L10n.tr(
+                        en: "Automatic SleepDisabled restore failed because passwordless permission is not configured. Enable it in System & Permissions.",
+                        ko: "비밀번호 없는 권한이 설정되지 않아 자동 SleepDisabled 원복에 실패했습니다. 설정에서 권한을 활성화해 주세요."
+                    )
+                    return (msg, pmset.readSleepDisabled())
                 }
             }.value
 
@@ -443,8 +467,15 @@ final class AppController: ObservableObject {
             break
 
         case .sendPreWarning(let warningThreshold, let cutoffThreshold):
-            let title = "배터리 부족 사전 경고 (\(batteryStatus.percentage)%)"
-            let body = "배터리가 \(warningThreshold)% 이하입니다. \(cutoffThreshold)% 도달 시 잠자기 방지가 자동 해제됩니다."
+            let pct = batteryStatus.percentage
+            let title = L10n.tr(
+                en: "Low Battery Pre-Warning (\(pct)%)",
+                ko: "배터리 부족 사전 경고 (\(pct)%)"
+            )
+            let body = L10n.tr(
+                en: "Battery is at or below \(warningThreshold)%. Sleep prevention will automatically disable at \(cutoffThreshold)%.",
+                ko: "배터리가 \(warningThreshold)% 이하입니다. \(cutoffThreshold)% 도달 시 잠자기 방지가 자동 해제됩니다."
+            )
             localNotifications.post(title: title, body: body)
 
             let remoteConfig = buildRemoteChannelConfig()
@@ -476,9 +507,21 @@ final class AppController: ObservableObject {
                     guard let self else { return }
                     self.passwordlessSudoEnabled = configured
                     if configured {
-                        self.showBanner("비밀번호 없는 토글 권한이 설정되었습니다.", isError: false)
+                        self.showBanner(
+                            L10n.tr(
+                                en: "Passwordless toggle permission has been enabled.",
+                                ko: "비밀번호 없는 토글 권한이 설정되었습니다."
+                            ),
+                            isError: false
+                        )
                     } else {
-                        self.showBanner("권한 파일이 생성되었지만 sudo 확인에 실패했습니다.", isError: true)
+                        self.showBanner(
+                            L10n.tr(
+                                en: "The sudoers file was created, but sudo verification failed.",
+                                ko: "권한 파일이 생성되었지만 sudo 확인에 실패했습니다."
+                            ),
+                            isError: true
+                        )
                     }
                 }
             } catch {
@@ -499,7 +542,13 @@ final class AppController: ObservableObject {
                 await MainActor.run { [weak self] in
                     guard let self else { return }
                     self.passwordlessSudoEnabled = configured
-                    self.showBanner("비밀번호 없는 토글 권한이 해제되었습니다.", isError: false)
+                    self.showBanner(
+                        L10n.tr(
+                            en: "Passwordless toggle permission has been removed.",
+                            ko: "비밀번호 없는 토글 권한이 해제되었습니다."
+                        ),
+                        isError: false
+                    )
                 }
             } catch {
                 await MainActor.run { [weak self] in
@@ -518,7 +567,13 @@ final class AppController: ObservableObject {
         case .success(let newState):
             loginItemState = newState
             if newState == .requiresApproval {
-                showBanner("macOS 시스템 설정 > 로그인 항목에서 LidAwake를 허용해 주세요.", isError: false)
+                showBanner(
+                    L10n.tr(
+                        en: "Please allow LidAwake in System Settings > General > Login Items.",
+                        ko: "macOS 시스템 설정 > 로그인 항목에서 LidAwake를 허용해 주세요."
+                    ),
+                    isError: false
+                )
             }
         case .failure(let error):
             loginItemState = loginItemService.currentState()
@@ -551,7 +606,10 @@ final class AppController: ObservableObject {
         keychain.save(telegramBotToken, for: .telegramBotToken)
         keychain.save(telegramChatID, for: .telegramChatID)
 
-        remoteSecretsSavedNotice = "Keychain에 안전하게 저장되었습니다."
+        remoteSecretsSavedNotice = L10n.tr(
+            en: "Saved securely to Keychain.",
+            ko: "Keychain에 안전하게 저장되었습니다."
+        )
         Task { [weak self] in
             try? await Task.sleep(nanoseconds: 2_500_000_000)
             await MainActor.run {
@@ -567,7 +625,14 @@ final class AppController: ObservableObject {
         let config = buildRemoteChannelConfig()
         guard settings.discordEnabled || settings.ntfyEnabled || settings.telegramEnabled else {
             lastTestResults = [
-                ChannelSendResult(channel: .discord, success: false, message: "활성화된 원격 알림 채널이 없습니다. 채널을 하나 이상 켜주세요.")
+                ChannelSendResult(
+                    channel: .discord,
+                    success: false,
+                    message: L10n.tr(
+                        en: "No remote notification channel is enabled. Turn on at least one channel.",
+                        ko: "활성화된 원격 알림 채널이 없습니다. 채널을 하나 이상 켜주세요."
+                    )
+                )
             ]
             return
         }
@@ -577,7 +642,10 @@ final class AppController: ObservableObject {
 
         let payload = makePayload(
             event: .test,
-            detail: "LidAwake 원격 알림 연결 테스트 메시지입니다. 배터리 차단 또는 타이머 만료 시 이 채널로 알림이 전송됩니다.",
+            detail: L10n.tr(
+                en: "This is a LidAwake remote notification test. Alerts will be delivered here on battery cutoff or timer expiration.",
+                ko: "LidAwake 원격 알림 연결 테스트 메시지입니다. 배터리 차단 또는 타이머 만료 시 이 채널로 알림이 전송됩니다."
+            ),
             battery: batteryStatus
         )
         let remoteSvc = self.remoteNotifications
