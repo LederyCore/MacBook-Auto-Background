@@ -1,82 +1,155 @@
-# LidAwake — macOS 덮개 닫기 잠자기 방지 메뉴 막대 유틸리티
+# LidAwake
 
-macOS 상단 메뉴 막대에서 원클릭으로 켜고 끌 수 있는 초경량 네이티브(Swift + SwiftUI + AppKit) 유틸리티입니다.  
-활성화하면 화면 밝기가 최하이거나 **맥북 덮개(화면)를 닫아도 잠자기에 들어가지 않고** AI 에이전트 세션, 터미널 작업, 백그라운드 프로세스가 계속 실행됩니다.
+A lightweight, native macOS menu bar utility (**Swift + SwiftUI + AppKit**) that keeps your MacBook awake even when the display is dimmed to zero or the **lid is closed** — designed for long-running AI agent sessions, terminal builds, and background workloads, with **battery safety cutoff** and **remote alerts** (iPhone push via `ntfy`, Discord, and Telegram).
 
-## 주요 기능
+[![Latest Release](https://img.shields.io/github/v/release/LederyCore/MacBook-Auto-Background)](https://github.com/LederyCore/MacBook-Auto-Background/releases/latest)
+[![Platform](https://img.shields.io/badge/macOS-13%2B%20(Apple%20Silicon%20%2F%20Intel)-blue)](#requirements)
 
-- **메뉴 막대 전용 초경량 앱 (`LSUIElement = true`)**: Dock 아이콘 없이 상단 메뉴 막대에 상주하며, 활성화/비활성화 아이콘 상태와 남은 타이머(`1:29`)를 한눈에 확인 가능
-- **화면 꺼짐 + 덮개 닫기 잠자기 방지**:
-  - `IOKit.pwr_mgt` (`kIOPMAssertionTypePreventUserIdleSystemSleep`)
-  - `pmset -a disablesleep 1/0` (1회성 최소 권한 `/etc/sudoers.d/lidawake` 설정 지원 + `osascript` 관리자 인증 폴백)
-  - **"지금 화면만 끄기"** (`pmset displaysleepnow`) 빠른 버튼 제공
-- **정확한 카운트다운 타이머**: `endDate: Date` 기반 계산, 프리셋(무기한/30분/1시간/3시간/6시간/직접 입력), 실행 중 `+30분`/`+1시간`/`무기한 전환`, `@AppStorage` 저장
-- **배터리 안전 차단**: `IOKit.ps` 실시간 모니터링 + 30초 폴백 폴링, 5%~50%(5% 단위, 기본 20%) 슬라이더, 배터리 사용 상태에서만 동작, 사전 경고(+5%/+10%/+15%) 및 중복 알림 방지
-- **원격 알림 (iPhone / Discord / Telegram)**:
-  - **Discord Webhook** (임베드)
-  - **ntfy.sh / 자체 ntfy 서버** (iPhone 푸시, `Priority: high`, RFC 2047 UTF-8 헤더 인코딩)
-  - **Telegram Bot API** (확장 옵션)
-  - 모든 Webhook URL 및 토큰은 macOS **Keychain**에 저장
-  - 배터리 차단/타이머 만료 시 `disablesleep 0` 복구 **직전**에 최대 4.5초 타임아웃으로 원격 알림을 우선 발송
-- **로그인 시 자동 실행 (`SMAppService.mainApp`)** 및 **필수 Fail-Safe**(`applicationWillTerminate`, `SIGINT`/`SIGTERM`, 실행 시 `pmset -g` 상태 동기화)
+---
 
-## 빌드 및 실행 (유료 Apple Developer 인증서 불필요)
+## Features
 
-macOS 13 (Ventura) 이상, Xcode Command Line Tools (`xcode-select --install`) 환경에서 실행하세요.
+- **Ultra-lightweight Menu Bar App (`LSUIElement = true`)**
+  - Lives in the macOS menu bar with no Dock icon.
+  - Clear SF Symbols ON/OFF indicator and optional compact remaining-time countdown right beside the icon (e.g., `1:29`).
+- **Idle & Lid-Close Sleep Prevention**
+  - Combines `IOKit.pwr_mgt` (`kIOPMAssertionTypePreventUserIdleSystemSleep`) with `pmset -a disablesleep 1/0`.
+  - One-click **"Turn Display Off Now"** (`pmset displaysleepnow`) action to blank the screen while keeping the system awake.
+- **Accurate Auto-Disable Timer**
+  - Presets: **Indefinite / 30 min / 1 hr / 3 hr / 6 hr / Custom** (persisted via `@AppStorage`).
+  - Live `endDate`-based countdown banner (`HH:MM:SS`) with quick **+30m**, **+1h**, and **Switch to Indefinite** buttons.
+- **Battery Safety Cutoff & Pre-Warning**
+  - Real-time monitoring via `IOKit.ps` (`IOPSNotificationCreateRunLoopSource`) + 30s fallback polling.
+  - Configurable cutoff threshold slider (**5%–50%**, 5% steps, default **20%**) that only triggers while running on **Battery Power**.
+  - Optional pre-warning alert (`+5% / +10% / +15%` above cutoff) with hysteresis and duplicate-alert suppression.
+- **Remote Notifications (iPhone / Discord / Telegram)**
+  - **ntfy (`ntfy.sh` or self-hosted)**: Instant iPhone push notifications with `Priority: high` and optional Bearer token.
+  - **Discord Webhook**: Rich color-coded embeds with device name, battery %, power state, event details, and timestamp.
+  - **Telegram Bot API**: Pure HTTPS delivery that works reliably even while the lid is closed.
+  - Sends alerts **before** restoring `disablesleep 0` (bounded by a 4.5-second timeout) so notifications go out before network sleep.
+  - All webhook URLs and tokens are stored locally in the **macOS Keychain**.
+- **Launch at Login & Fail-Safe Protection**
+  - Native `SMAppService.mainApp` integration synced with macOS Login Items.
+  - Automatically releases `IOPMAssertion` and restores `pmset -a disablesleep 0` on normal quit (`applicationWillTerminate`) and `SIGINT`/`SIGTERM`.
+  - Reads `pmset -g` on launch to sync with the actual OS `SleepDisabled` state (recovering safely if a previous session terminated unexpectedly).
+
+---
+
+## Requirements
+
+- **macOS 13 (Ventura) or later**
+- **Apple Silicon (`arm64`) and Intel (`x86_64`)** supported (Universal binary)
+- No paid Apple Developer certificate required to build locally (uses ad-hoc signing)
+
+---
+
+## Installation
+
+### Option 1: Download Pre-built App (Recommended)
+
+1. Download `LidAwake-v1.0.0-macos-universal.zip` from the [Latest Release](https://github.com/LederyCore/MacBook-Auto-Background/releases/latest).
+2. Unzip and move `LidAwake.app` into `/Applications/`.
+3. Because the app is ad-hoc signed, on first launch either **Right-click → Open** or remove the quarantine attribute in Terminal:
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/LidAwake.app
+   open /Applications/LidAwake.app
+   ```
+
+### Option 2: Build from Source
+
+Requires Xcode Command Line Tools (`xcode-select --install`).
 
 ```bash
-# 1. 핵심 로직 단위 테스트 실행
+git clone https://github.com/LederyCore/MacBook-Auto-Background.git
+cd MacBook-Auto-Background
+
+# Run unit tests
 swift test
 
-# 2. 현재 맥 아키텍처로 .app 번들 빌드 및 ad-hoc 서명
+# Build .app bundle for your Mac (add --universal for arm64 + x86_64)
 ./build_app.sh
 
-# (선택) Apple Silicon + Intel 유니버설 바이너리 빌드
-./build_app.sh --universal
-
-# 3. 바로 실행
-open build/LidAwake.app
-
-# (권장) 로그인 시 자동 실행(SMAppService)을 위해 /Applications에 설치
+# Build and install directly to /Applications (recommended for Launch at Login)
 ./build_app.sh --install
 open /Applications/LidAwake.app
 ```
 
-> **참고**: macOS 게이트키퍼가 처음 실행을 막는 경우 Finder에서 `LidAwake.app`을 우클릭 → **열기**로 1회 실행하면 이후 정상 실행됩니다.
+---
 
-## 검증 및 테스트 체크리스트
+## Privilege & Security Model
 
-1. **`SleepDisabled` 전환 확인**
-   - 앱 팝오버에서 토글 ON 후 터미널에서 확인:
-     ```bash
-     pmset -g | grep SleepDisabled
-     # 기대 출력: SleepDisabled        1
+Toggling macOS lid-close sleep (`pmset -a disablesleep 1/0`) requires root privileges. LidAwake handles this cleanly in two tiers:
+
+1. **One-Time Least-Privilege Setup (Recommended)**
+   - Inside the popover's **System & Permissions** section, clicking the setup button authenticates once and installs `/etc/sudoers.d/lidawake` (`0440`, `root:wheel`), validated via `visudo -cf` before placement.
+   - The rule grants passwordless `sudo` **strictly and exclusively** to these two exact commands for your user:
+     ```sudoers
+     <username> ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1
      ```
-   - 토글 OFF 후 다시 확인:
-     ```bash
-     pmset -g | grep SleepDisabled
-     # 기대 출력: SleepDisabled        0
-     ```
-   - `시스템 및 권한 설정` → **1회 권한 설정** 클릭 후 비밀번호 팝업 없이 즉시 토글되는지 및 `/etc/sudoers.d/lidawake` 생성 확인 (`sudo -l /usr/bin/pmset -a disablesleep 0`).
+   - Recommended so unattended background auto-disable (battery cutoff / timer expiration while the lid is closed) works without requiring an interactive prompt.
+   - Can be removed at any time with one click from the app (or via `sudo rm -f /etc/sudoers.d/lidawake`).
+2. **Admin Prompt Fallback**
+   - If the sudoers rule is not installed, manual toggling falls back to the native macOS administrator authorization dialog (`osascript`).
 
-2. **타이머 카운트다운 및 자동 만료 원복 확인**
-   - 유지 시간을 `직접 입력`(예: 0시간 5분) 또는 `30분`으로 선택하고 활성화.
-   - 메뉴 막대 아이콘 옆 남은 시간 표시 및 팝오버 상단 `HH:MM:SS` 카운트다운, `+30분`/`+1시간`/`무기한 전환` 동작 확인.
-   - 만료 시 자동으로 OFF + `pmset -g | grep SleepDisabled`가 `0`으로 원복되고 macOS 로컬 알림 및 원격 알림이 도착하는지 확인.
+> **Privacy**: LidAwake makes zero telemetry or analytics calls. Outbound network requests are sent **only** to the remote notification endpoints you explicitly configure (Discord / ntfy / Telegram), and all URLs/tokens are stored exclusively in your local macOS Keychain.
 
-3. **배터리 슬라이더 저장 및 자동 해제 확인**
-   - 배터리 안전 차단 슬라이더 값을 조정(예: `30%`) 후 앱 재실행 시 값이 유지되는지 확인.
-   - 전원 어댑터를 분리한 상태에서 현재 배터리 잔량 이상으로 기준치를 잠시 올려(또는 실제 방전 시) 자동 해제 및 `SleepDisabled 0` 원복 확인.
+---
 
-4. **원격 알림(Discord / ntfy / Telegram) 테스트 및 차단 직전 전송 확인**
-   - 팝오버 → **원격 알림** → **채널 상세 설정...** 에서 Discord Webhook URL 및/또는 ntfy 토픽 URL(`https://ntfy.sh/<비밀토픽>`) 입력 후 **Keychain 저장** 및 **테스트 알림 보내기** 클릭.
-   - 성공 메시지(`HTTP 200/204`)와 실제 Discord 채널·아이폰 ntfy 푸시 수신 확인.
-   - 배터리 차단 또는 타이머 만료 발생 시 잠자기 복구 전에 알림이 정상 도착하는지 확인.
+## Remote Notification Setup
 
-5. **로그인 시 자동 실행 확인**
-   - `./build_app.sh --install`로 `/Applications/LidAwake.app` 설치 후 실행.
-   - `시스템 및 권한 설정` → **로그인 시 자동 실행** 토글 ON 후 macOS **시스템 설정 > 일반 > 로그인 항목**에 `LidAwake` 등록 여부 확인.
+Open the LidAwake popover → **Remote Notifications** → **Configure Channels...**
 
-6. **앱 종료 시 Fail-Safe 원복 확인**
-   - 잠자기 방지 ON 상태에서 팝오버 하단 **앱 종료 (안전 원복)** 클릭(또는 터미널에서 `kill -TERM <PID>`).
-   - 종료 직후 `pmset -g | grep SleepDisabled`가 `0`으로 원복되었는지 확인.
+### iPhone Push via `ntfy` (Easiest)
+1. Install the **ntfy** app on your iPhone and allow notifications.
+2. Subscribe to a long, unguessable topic name (e.g., `macbook-lidawake-8k3p9v2x`).
+   - *Note*: On the public `ntfy.sh` server, treat the topic name like a password, or use a self-hosted server with an Access Token.
+3. In LidAwake, enable **ntfy**, enter `https://ntfy.sh/<your-secret-topic>` (and optional Bearer token), click **Save to Keychain**, and click **Send Test Notification**.
+
+### Discord Webhook
+1. In your Discord channel: **Edit Channel → Integrations → Webhooks → New Webhook → Copy Webhook URL**.
+2. Enable **Discord**, paste the URL, save to Keychain, and send a test alert.
+
+### Telegram Bot API
+1. Create a bot via `@BotFather` to get a **Bot Token** (send `/start` to your bot once), and obtain your numeric **Chat ID**.
+2. Enable **Telegram**, enter both fields, save to Keychain, and send a test alert.
+
+---
+
+## Verification Checklist
+
+1. **Verify `SleepDisabled` toggling**:
+   ```bash
+   pmset -g | grep SleepDisabled
+   # Expect 1 when ON, 0 when OFF
+   ```
+2. **Verify timer auto-disable**: Activate with a short custom duration (e.g., 1 min) and confirm the menu bar countdown, automatic disable on expiration, `SleepDisabled 0` restoration, and notifications.
+3. **Verify battery cutoff**: Adjust the slider, restart the app to confirm persistence, and test on battery power when below threshold.
+4. **Verify remote alerts**: Click **Send Test Notification** and confirm HTTP `200`/`204` success and receipt on your iPhone/Discord/Telegram.
+5. **Verify Launch at Login**: Move `LidAwake.app` to `/Applications`, toggle Launch at Login ON, and confirm under **System Settings → General → Login Items**.
+6. **Verify Fail-Safe on quit**: While ON, quit the app (or send `SIGTERM`) and verify `pmset -g | grep SleepDisabled` returns `0`.
+
+---
+
+## FAQ & Safety Notes
+
+- **Why does "Turn Display Off Now" show the lock screen? Did it log me out?**  
+  No — it does **not** log you out. `pmset displaysleepnow` turns the display off, which triggers the macOS **Lock Screen** if **System Settings → Lock Screen → Require password after screen saver begins or display is turned off** is set to *Immediately*. All terminal jobs, AI agent sessions, and background processes continue running uninterrupted behind the lock screen.
+- **Thermal Warning**  
+  Avoid placing your MacBook inside a closed bag, sleeve, or pouch while lid-close sleep prevention is active, as restricted airflow can cause overheating.
+- **UI Localization Note**  
+  The current v1.0.0 in-app UI labels are written in Korean; contributions for English/multi-language localization (`Localizable.xcstrings`) are welcome!
+
+---
+
+## Project Structure
+
+```text
+├── Package.swift                  # SwiftPM manifest (macOS 13+)
+├── build_app.sh                   # Release & universal .app builder + ad-hoc signing
+├── Resources/Info.plist           # LSUIElement = true bundle metadata
+├── Sources/
+│   ├── LidAwakeCore/              # Pure logic (pmset parser, time format, battery policy, ntfy RFC2047, sudoers)
+│   └── LidAwake/                  # AppKit/SwiftUI menu bar app, IOKit, Keychain, SMAppService, URLSession
+├── Tests/LidAwakeCoreTests/       # Unit tests for core logic
+└── .github/workflows/release.yml  # Automated macOS CI test + universal release packaging
+```
