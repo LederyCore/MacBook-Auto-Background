@@ -69,7 +69,7 @@ final class AppController: ObservableObject {
         self.settings = settings ?? AppSettings()
         loadSecretsFromKeychain()
 
-        settingsCancellable = settings.objectWillChange.sink { [weak self] _ in
+        settingsCancellable = self.settings.objectWillChange.sink { [weak self] _ in
             Task { @MainActor [weak self] in
                 self?.onStatusBarNeedsUpdate?()
                 self?.evaluateBatteryPolicy()
