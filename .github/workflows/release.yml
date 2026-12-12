@@ -1,0 +1,58 @@
+name: Build and Release macOS App
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Swift toolchain
+        run: |
+          swift --version
+          xcodebuild -version
+
+      - name: Run unit tests
+        run: swift test
+
+      - name: Build universal LidAwake.app
+        run: |
+          chmod +x build_app.sh
+          ./build_app.sh --universal
+
+      - name: Package zip archive and checksum
+        id: package
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "${GITHUB_REF_TYPE}" != "tag" ]]; then
+            TAG="v1.0.0"
+          fi
+          ARCHIVE="LidAwake-${TAG}-macos-universal.zip"
+          ditto -c -k --sequesterRsrc --keepParent "build/LidAwake.app" "${ARCHIVE}"
+          shasum -a 256 "${ARCHIVE}" > "SHA256SUMS.txt"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "archive=${ARCHIVE}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload assets to GitHub Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.package.outputs.tag }}"
+          ARCHIVE="${{ steps.package.outputs.archive }}"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${ARCHIVE}" SHA256SUMS.txt --clobber
+          else
+            gh release create "${TAG}" "${ARCHIVE}" SHA256SUMS.txt \
+              --title "LidAwake ${TAG}" \
+              --generate-notes
+          fi
