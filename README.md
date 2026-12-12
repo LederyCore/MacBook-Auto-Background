@@ -47,7 +47,7 @@ A lightweight, native macOS menu bar utility (**Swift + SwiftUI + AppKit**) that
 
 ### Option 1: Download Pre-built App (Recommended)
 
-1. Download `LidAwake-v1.0.0-macos-universal.zip` from the [Latest Release](https://github.com/LederyCore/MacBook-Auto-Background/releases/latest).
+1. Download `LidAwake-v1.1.0-macos-universal.zip` from the [Latest Release](https://github.com/LederyCore/MacBook-Auto-Background/releases/latest).
 2. Unzip and move `LidAwake.app` into `/Applications/`.
 3. Because the app is ad-hoc signed, on first launch either **Right-click → Open** or remove the quarantine attribute in Terminal:
    ```bash
